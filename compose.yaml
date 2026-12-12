@@ -1,0 +1,46 @@
+name: turnstile-week10
+
+x-common: &common
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+    interval: 5s
+    timeout: 3s
+    start_period: 4s
+    retries: 5
+
+services:
+  legacy:
+    <<: *common
+    build:
+      context: .
+      target: legacy
+    networks: [legacy_net]
+  inventory:
+    <<: *common
+    build:
+      context: .
+      target: inventory
+    networks: [inventory_net]
+  gateway:
+    <<: *common
+    build:
+      context: .
+      target: gateway
+    environment:
+      PORT: "8080"
+      LEGACY_ORIGIN: http://legacy:3000
+      INVENTORY_ORIGIN: http://inventory:3000
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [legacy_net, inventory_net, edge]
+
+networks:
+  legacy_net:
+    internal: true
+  inventory_net:
+    internal: true
+  edge: {}

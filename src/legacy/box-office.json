@@ -1,0 +1,14 @@
+{
+  "users": [
+    { "USER_ID": "U17", "NAME": "Mia Chen" },
+    { "USER_ID": "U29", "NAME": "Ari Vega" }
+  ],
+  "orders": [
+    { "ORDER_NO": "811", "USER_ID": "U17", "SHOW": "EV-204", "QTY": 2 },
+    { "ORDER_NO": "812", "USER_ID": "U29", "SHOW": "EV-305", "QTY": 1 }
+  ],
+  "stock": [
+    { "SHOW": "EV-204", "CAPACITY": 500, "SOLD": 458 },
+    { "SHOW": "EV-305", "CAPACITY": 300, "SOLD": 282 }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "turnstile-strangler",
+  "version": "1.0.0",
+  "description": "Read-side migration lab for a concert ticketing platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "start": "node local.mjs",
+    "probe": "node tests/probe.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
