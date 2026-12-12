@@ -91,6 +91,7 @@ sh tests/compose.sh
 
 | Completed QA check | Result | Scope |
 | --- | --- | --- |
+| [Docker Compose with a real container stop](https://github.com/josehorta21/week10-modernization-strangler/actions/runs/48925354432) | Pass | Built all three images, checked concurrent faults and recovered without restarting the gateway |
 | Transparent routing | Pass | Three 200s and distinct headers on a single public origin |
 | Live change and rollback | Pass | 80/80 reads succeeded across both changes, identical inventory |
 | Failure isolation and recovery | Pass | Stopped legacy process, two clean 502s and 30/30 modern 200s, then recovery |
