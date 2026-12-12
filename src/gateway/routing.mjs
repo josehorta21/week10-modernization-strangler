@@ -1,3 +1,5 @@
+import { Resolver } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { isDeepStrictEqual } from 'node:util';
 
 const timeoutMs = 1500;
@@ -30,9 +32,30 @@ export function normalizeStock(target, body) {
   return { servedBy: body.servedBy, inventory };
 }
 
+// A stopped Docker service can leave slow getaddrinfo calls occupying the
+// gateway's shared worker pool. Use independent, bounded DNS queries instead.
+// Compose supplies IPv4 service records. Local tests already use IPv4 literals.
+async function endpoint(target, path, query, signal) {
+  const url = new URL(providers[target] + path + query);
+  if (isIP(url.hostname)) return url;
+  const resolver = new Resolver({ timeout: 400, tries: 1 });
+  const cancel = () => resolver.cancel();
+  signal.addEventListener('abort', cancel, { once: true });
+  try {
+    const [address] = await resolver.resolve4(url.hostname);
+    if (!address) throw Error('No service address');
+    url.hostname = address;
+    return url;
+  } finally {
+    signal.removeEventListener('abort', cancel);
+  }
+}
+
 export async function read(target, path, query = '') {
-  const upstream = await fetch(providers[target] + path + query, {
-    redirect: 'error', signal: AbortSignal.timeout(timeoutMs), headers: { Accept: 'application/json' }
+  const signal = AbortSignal.timeout(timeoutMs);
+  const url = await endpoint(target, path, query, signal);
+  const upstream = await fetch(url, {
+    redirect: 'error', signal, headers: { Accept: 'application/json' }
   });
   const body = await upstream.json();
   if (upstream.status !== 200 || upstream.headers.get('x-served-by') !== target ||

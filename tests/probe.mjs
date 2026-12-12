@@ -36,6 +36,20 @@ export async function check(base, down = false) {
     }
     console.log(domain + ' • ' + r.code + ' via ' + r.by + ' in ' + r.elapsed + ' ms');
   }
+  if (down) {
+    // Exercise service discovery while multiple calls to the absent name are pending.
+    const concurrent = await Promise.all(Array.from({ length: 8 }, async (_, i) => {
+      const pair = await Promise.all([call(base, i % 2 ? '/api/users' : '/api/orders'),
+        call(base, '/api/inventory')]);
+      assert.equal(pair[0].code, 502);
+      assert.equal(pair[1].code, 200);
+      assert.equal(pair[1].by, 'inventory');
+      assert.deepEqual(pair[1].body.inventory, rows);
+      return pair[1].elapsed;
+    }));
+    console.log('Parallel outage • 8/8 legacy 502, 8/8 inventory 200 • max inventory ' +
+      Math.max(...concurrent) + ' ms');
+  }
   const count = down ? 30 : 1;
   const timings = [];
   for (let i = 0; i < count; i++) {
